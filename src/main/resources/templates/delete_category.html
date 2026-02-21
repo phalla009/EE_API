@@ -1,0 +1,21 @@
+<div th:fragment="deletecategory">
+    <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-body text-center py-4">
+                    <i class="bi bi-exclamation-circle text-danger display-4 mb-3 d-block"></i>
+                    <h5 class="fw-bold">Delete Category?</h5>
+                    <p class="text-muted small">
+                        Are you sure you want to remove <br> 
+                        <strong id="deleteCatTargetName"></strong>?
+                    </p>
+                    <input type="hidden" id="deleteCategoryId">
+                </div>
+                <div class="modal-footer border-0 pt-0 justify-content-center">
+                    <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-sm px-3 shadow-sm">Confirm Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

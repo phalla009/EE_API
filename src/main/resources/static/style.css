@@ -1,0 +1,259 @@
+@charset "UTF-8";
+
+:root {
+	--sidebar-width: 260px;
+	--header-height: 70px;
+	--primary-color: #4361ee;
+	--bg-light: #f8f9fa;
+}
+
+body {
+	background-color: var(--bg-light);
+	font-family: 'Inter', -apple-system, sans-serif;
+	overflow-x: hidden;
+}
+
+/* Sidebar Styling */
+.sidebar {
+	width: var(--sidebar-width);
+	height: 100vh;
+	position: fixed;
+	left: 0;
+	top: 0;
+	background: #1e1e2d;
+	color: white;
+	padding: 1.5rem;
+	z-index: 1000;
+}
+
+.sidebar .nav-link {
+	color: #a2a3b7;
+	padding: 0.8rem 1rem;
+	border-radius: 8px;
+	margin-bottom: 5px;
+	display: flex;
+	align-items: center;
+	transition: all 0.3s;
+}
+
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+}
+
+.sidebar .nav-link i {
+	margin-right: 12px;
+	font-size: 1.2rem;
+}
+
+/* Header Styling */
+.header {
+	height: var(--header-height);
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: var(--sidebar-width);
+	background: white;
+	border-bottom: 1px solid #e0e0e0;
+	display: flex;
+	align-items: center;
+	padding: 0 2rem;
+	z-index: 999;
+}
+
+/* Main Content Styling */
+.main-content {
+	margin-left:100px;
+	/* min-height: calc(100vh - var(--header-height)); */
+}
+
+.status-pill {
+	background: #e6fcf5;
+	color: #0ca678;
+	padding: 4px 12px;
+	border-radius: 50px;
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.card {
+	border: none;
+	border-radius: 12px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.main-content {
+	padding: 2.5rem 2rem;
+}
+
+/* ======================= */
+/* Breadcrumb              */
+/* ======================= */
+.breadcrumb {
+	background: transparent;
+	padding: 0;
+	margin-bottom: 0;
+}
+
+.breadcrumb-item+.breadcrumb-item::before {
+	content: "•";
+	color: #b0b7c3;
+	padding: 0 0.5rem;
+}
+
+.breadcrumb a {
+	color: #6b7280;
+	text-decoration: none;
+	transition: 0.2s;
+}
+
+.breadcrumb a:hover {
+	color: #4f46e5;
+}
+
+/* ======================= */
+/* Card Styling            */
+/* ======================= */
+.card {
+	border-radius: 16px;
+	overflow: hidden;
+	border: none;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Card Header */
+.card-header {
+	background-color: #fff;
+	border-bottom: none;
+	padding: 1rem 1.5rem;
+}
+
+/* ======================= */
+/* Table Styling           */
+/* ======================= */
+.table thead th {
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	font-weight: 600;
+	color: #6b7280;
+	border-bottom: 2px solid #e5e7eb;
+	padding: 1rem;
+}
+
+.table tbody tr {
+	transition: all 0.3s ease;
+	cursor: pointer;
+}
+
+.table tbody tr:hover {
+	background-color: #f0f4ff !important;
+}
+
+.table td, .table th {
+	vertical-align: middle;
+}
+
+/* ======================= */
+/* Buttons                 */
+/* ======================= */
+.btn-primary {
+	background-color: #4f46e5;
+	border: none;
+	padding: 0.6rem 1.5rem;
+	font-weight: 500;
+	border-radius: 10px;
+	box-shadow: 0 6px 15px -3px rgba(79, 70, 229, 0.3);
+	transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+	background-color: #4338ca;
+	transform: translateY(-2px);
+}
+
+.btn-outline-secondary, .btn-outline-danger {
+	border-radius: 8px;
+	font-size: 0.85rem;
+	padding: 0.4rem 0.7rem;
+	transition: all 0.2s;
+}
+
+.btn-outline-secondary:hover {
+	background-color: #eef2ff;
+	color: #4f46e5;
+	border-color: #4f46e5;
+}
+
+.btn-outline-danger:hover {
+	background-color: #ffeaea;
+	color: #dc2626;
+	border-color: #dc2626;
+}
+
+/* ======================= */
+/* Form Controls           */
+/* ======================= */
+.form-control, .form-select {
+	border: 1px solid #d1d5db;
+	border-radius: 10px;
+	padding: 0.6rem 0.8rem;
+	transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+	border-color: #4f46e5;
+	box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+/* ======================= */
+/* Badges                  */
+/* ======================= */
+.badge {
+	font-size: 0.75rem;
+	padding: 0.4em 0.7em;
+	font-weight: 600;
+	border-radius: 12px;
+	text-transform: capitalize;
+}
+
+.bg-success-subtle {
+	background-color: #e6f4ea !important;
+	color: #16a34a !important;
+	border: 1px solid #a7f3d0 !important;
+}
+
+.bg-danger-subtle {
+	background-color: #fee2e2 !important;
+	color: #dc2626 !important;
+	border: 1px solid #fca5a5 !important;
+}
+
+/* ======================= */
+/* Modal Styling           */
+/* ======================= */
+.modal-content {
+	border-radius: 16px;
+	padding: 1rem;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+.modal-body {
+	padding-top: 0.5rem;
+}
+
+/* ======================= */
+/* Footer & Misc           */
+/* ======================= */
+.card-footer {
+	background-color: #fff;
+	border-top: none;
+	padding: 1rem 1.5rem;
+	font-size: 0.85rem;
+	color: #6b7280;
+}
