@@ -30,4 +30,17 @@ public class HomeController {
 		model.addAttribute("content", "product");
 		return "product";
 	}
+
+	@GetMapping("/user")
+	public String showUser(Model model) {
+		model.addAttribute("content", "user");
+		return "user";
+	}
+	@GetMapping("/role")
+	public String showRole(Model model) {
+		model.addAttribute("content", "role");
+		return "role";
+	}
+	
+	
 }

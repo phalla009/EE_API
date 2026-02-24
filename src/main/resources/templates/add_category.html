@@ -4,9 +4,12 @@
 		aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered">
 			<div class="modal-content border-0 shadow">
+				<!-- modal header with icon -->
 				<div class="modal-header border-bottom-0">
-					<h5 class="modal-title fw-bold text-center w-100" id="modalTitle">Add
-						New Category</h5>
+					<h5 class="modal-title fw-bold text-center w-100" id="modalTitle">
+						<i class="bi bi-folder-plus text-primary me-2"></i> Add New
+						Category
+					</h5>
 					<button type="button" class="btn-close" data-bs-dismiss="modal"
 						aria-label="Close"></button>
 				</div>
@@ -16,20 +19,20 @@
 						<input type="hidden" id="categoryId" name="id">
 
 						<div class="mb-3">
-							<label class="form-label fw-medium">Category Name</label> <input
+							<label class="form-label fw-semibold">Category Name</label> <input
 								type="text" class="form-control" id="categoryName" name="name"
 								placeholder="e.g. Category name" required>
 						</div>
 
 						<div class="mb-3">
-							<label class="form-label fw-medium">Description</label>
+							<label class="form-label fw-semibold">Description</label>
 							<textarea class="form-control" id="categoryDescription"
 								name="description" rows="3"
 								placeholder="Briefly describe the category..."></textarea>
 						</div>
 
 						<div class="mb-3">
-							<label class="form-label fw-medium">Status</label> <select
+							<label class="form-label fw-semibold">Status</label> <select
 								class="form-select" id="categoryStatus" name="status">
 								<option value="Active">Active</option>
 								<option value="Inactive">Inactive</option>
@@ -38,7 +41,8 @@
 
 						<div class="d-grid mt-4">
 							<button type="submit" class="btn btn-primary w-100">
-								Save Category</button>
+								<i class="bi bi-check-circle me-1"></i> Save Category
+							</button>
 						</div>
 
 					</form>

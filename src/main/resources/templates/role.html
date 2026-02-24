@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Role Management</title>
+<link rel="icon" type="image/png" href="image/logo.png">
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" th:href="@{/style.css}">
+<style>
+.container-fluid {
+	margin-top: 35px;
+	margin-left: 130px;
+}
+
+.btn-primary {
+	margin-right: 150px;
+}
+
+.card {
+	border: none;
+	border-radius: 20px;
+	backdrop-filter: blur(10px);
+	background: #fff;
+	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+	transition: 0.3s ease;
+	margin-right: 100px;
+}
+
+.card:hover {
+	transform: translateY(-4px);
+}
+
+.badge-status {
+	font-weight: 500;
+	padding: 0.5em 0.8em;
+}
+
+#toastContainer {
+	top: 20px !important;
+	z-index: 1090;
+}
+
+.custom-toast {
+	min-width: 320px;
+	border-radius: 12px;
+	border: none;
+	box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+	background: white;
+	margin-bottom: 10px;
+	animation: toastSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes toastSlideIn {from { transform:translateX(100%);
+	opacity: 0;
+}
+
+to {
+	transform: translateX(0);
+	opacity: 1;
+}
+
+}
+.toast-success {
+	border-left: 5px solid #28a745;
+}
+
+.toast-danger {
+	border-left: 5px solid #dc3545;
+}
+
+.toast-warning {
+	border-left: 5px solid #ffc107;
+}
+
+.toast-icon {
+	font-size: 1.2rem;
+	margin-right: 12px;
+}
+
+.btn-white {
+	background-color: #ffffff;
+}
+
+.btn-white:hover {
+	background-color: #f8f9fa;
+	transition: 0.2s ease-in-out;
+}
+
+.detail-card {
+	background: #f8f9fa;
+	border-radius: 12px;
+	padding: 14px 16px;
+	transition: 0.2s ease;
+}
+
+.detail-card:hover {
+	background: #f1f3f5;
+}
+
+.detail-label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: #6c757d;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	margin-bottom: 4px;
+}
+
+.detail-value {
+	font-size: 1rem;
+	font-weight: 600;
+	color: #212529;
+}
+</style>
+</head>
+<body>
+	<div th:replace="sidebar :: sidebar"></div>
+	<div th:replace="header :: header"></div>
+	<div id="toastContainer" class="position-fixed top-0 end-0 p-3"></div>
+
+	<main class="main-content">
+		<div class="container-fluid">
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<h2 class="fw-bold mb-0">
+					<i class="bi bi-person-badge-fill me-2 text-primary"></i>Role
+					Management
+				</h2>
+				<button
+					class="btn btn-primary d-flex align-items-center gap-2 shadow-sm"
+					onclick="openAddModal()">
+					<i class="bi bi-plus-circle"></i> Add New Role
+				</button>
+			</div>
+
+			<div class="card border-0 shadow-sm">
+				<div class="card-header bg-white py-3">
+					<div class="col-md-4">
+						<div class="input-group">
+							<span class="input-group-text bg-light border-0"><i
+								class="bi bi-search"></i></span> <input type="text" id="searchInput"
+								class="form-control bg-light border-0"
+								placeholder="Search roles...">
+						</div>
+					</div>
+				</div>
+
+				<div class="card-body p-0">
+					<div class="table-responsive">
+						<table class="table table-hover align-middle mb-0">
+							<thead class="table-light">
+								<tr>
+									<th class="ps-4">ID</th>
+									<th>Role Name</th>
+									<th>Description</th>
+									<th>Status</th>
+									<th>Permissions</th>
+									<th>Detail</th>
+									<th class="text-end pe-4">Actions</th>
+								</tr>
+							</thead>
+							<tbody id="roleTableBody"></tbody>
+						</table>
+					</div>
+				</div>
+
+				<div
+					class="card-footer bg-white py-2 d-flex justify-content-between align-items-center">
+					<p id="footerText" class="text-muted small mb-0"></p>
+					<div class="btn-group-more btn-group shadow-sm rounded">
+						<button id="prevBtn"
+							class="btn btn-sm btn-white border text-warning">
+							<i class="bi bi-chevron-left"></i> Previous
+						</button>
+						<button id="nextBtn"
+							class="btn btn-sm btn-white border text-primary">
+							Next 5 <i class="bi bi-chevron-right"></i>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<!-- Add/Edit Role Modal -->
+	<div class="modal fade" id="roleModal" tabindex="-1">
+		<div class="modal-dialog modal-lg modal-dialog-centered">
+			<div class="modal-content border-0 shadow-lg rounded-4">
+				<div
+					class="modal-header border-0 bg-white rounded-top-4 px-4 py-3 position-relative">
+					<div class="w-100 text-center">
+						<h5 class="modal-title fw-bold mb-0 text-dark" id="modalTitle">
+							<i class="bi bi-person-badge me-2 text-primary"></i> Add New Role
+						</h5>
+					</div>
+					<button type="button"
+						class="btn-close position-absolute end-0 me-4"
+						data-bs-dismiss="modal"></button>
+				</div>
+				<form id="roleForm">
+					<input type="hidden" id="roleId" name="id">
+					<div class="modal-body px-4 py-4">
+						<div class="mb-4">
+							<label class="form-label fw-semibold"> Role Name </label> <input
+								type="text"
+								class="form-control form-control-lg rounded-3 shadow-sm"
+								id="roleName" name="rolename" placeholder="Enter role name"
+								required>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Permissions</label>
+							<div class="row">
+								<div class="col-md-3">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="permView"
+											name="canView"><label class="form-check-label">View</label>
+									</div>
+								</div>
+								<div class="col-md-3">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="permAdd"
+											name="canAdd"><label class="form-check-label">Add</label>
+									</div>
+								</div>
+								<div class="col-md-3">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox" id="permEdit"
+											name="canEdit"><label class="form-check-label">Edit</label>
+									</div>
+								</div>
+								<div class="col-md-3">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox"
+											id="permDelete" name="canDelete"><label
+											class="form-check-label">Delete</label>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="mb-4">
+							<label class="form-label fw-semibold"> Description </label>
+							<textarea class="form-control rounded-3 shadow-sm"
+								id="roleDescription" name="description" rows="3"
+								placeholder="Enter role description"></textarea>
+						</div>
+
+						<div class="mb-2">
+							<label class="form-label fw-semibold"> Status </label> <select
+								class="form-select form-select-lg rounded-3 shadow-sm"
+								id="roleStatus" name="status" required>
+								<option value="Active">Active</option>
+								<option value="Inactive">Inactive</option>
+							</select>
+						</div>
+					</div>
+					
+					<div class="modal-footer border-0 d-flex justify-content-end px-4 pb-4 pt-0">
+						<button type="submit" 
+							class="btn btn-primary px-4 py-2 rounded-3 shadow-sm" style="margin-right: 1.5rem;">
+							<i class="bi bi-check-circle me-1"></i> Save Role
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- View Role Modal -->
+	<div class="modal fade" id="viewRoleModal" tabindex="-1">
+		<div class="modal-dialog modal-dialog-centered modal-md">
+			<div
+				class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+				<div
+					class="modal-header border-0 justify-content-center position-relative">
+					<h5 class="modal-title fw-bold text-dark text-center">
+						<i class="bi bi-info-circle-fill text-primary me-2"></i> Role
+						Detail
+					</h5>
+					<button type="button"
+						class="btn-close position-absolute end-0 me-3"
+						data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body p-4 bg-white">
+					<div class="detail-card mb-3">
+						<div class="detail-label">Role Name</div>
+						<div id="viewRoleName" class="detail-value"></div>
+					</div>
+					<div class="detail-card mb-3">
+						<div class="detail-label">Description</div>
+						<div id="viewRoleDescription" class="detail-value text-muted"></div>
+					</div>
+					<div class="detail-card mb-3">
+						<div class="detail-label">Status</div>
+						<div id="viewRoleStatus"></div>
+					</div>
+					<div class="detail-card">
+						<div class="detail-label">Permissions</div>
+						<div id="viewRolePermissions" class="d-flex flex-wrap gap-2 mt-2"></div>
+					</div>
+				</div>
+				<div class="modal-footer border-0 bg-light">
+					<button class="btn btn-secondary rounded-3 px-4"
+						data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Delete Role Modal -->
+	<div class="modal fade" id="deleteRoleModal" tabindex="-1"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered modal-sm">
+			<div class="modal-content border-0 shadow">
+				<div class="modal-body text-center py-4">
+					<i
+						class="bi bi-exclamation-circle text-danger display-4 mb-3 d-block"></i>
+					<h5 class="fw-bold">Delete Role?</h5>
+					<p class="text-muted small">
+						Are you sure you want to remove <br> <strong
+							id="deleteTargetName"></strong>?
+					</p>
+					<input type="hidden" id="deleteRoleId">
+				</div>
+				<div class="modal-footer border-0 pt-0 justify-content-center">
+					<button type="button" class="btn btn-light btn-sm px-3"
+						data-bs-dismiss="modal">Cancel</button>
+					<button type="button" class="btn btn-danger btn-sm px-3 shadow-sm"
+						id="confirmDeleteBtn">Confirm Delete</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+	document.addEventListener("DOMContentLoaded", function() {
+	    let allData = [], filteredData = [], currentPage = 0;
+	    const pageSize = 7;
+	    const tbody = document.getElementById("roleTableBody");
+	    const footerText = document.getElementById("footerText");
+	    const searchInput = document.getElementById("searchInput");
+	    const roleForm = document.getElementById("roleForm");
+	    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+	    const roleModal = new bootstrap.Modal(document.getElementById("roleModal"));
+	    const deleteRoleModal = new bootstrap.Modal(document.getElementById("deleteRoleModal"));
+	    const viewRoleModal = new bootstrap.Modal(document.getElementById("viewRoleModal"));
+
+	    // ====================== Toast ======================
+	    function showToast(message, type = 'success') {
+	        const container = document.getElementById('toastContainer');
+	        const id = 'toast-' + Date.now();
+	        let icon = type === 'success' ? 'bi-check-circle-fill text-success'
+	            : type === 'danger' ? 'bi-x-circle-fill text-danger'
+	            : 'bi-exclamation-triangle-fill text-warning';
+
+	        container.insertAdjacentHTML('beforeend', `
+	            <div id="${id}" class="custom-toast p-3 d-flex align-items-center toast-${type}">
+	                <i class="bi ${icon} toast-icon"></i>
+	                <div class="flex-grow-1 fw-medium text-dark">${message}</div>
+	                <button type="button" class="btn-close ms-2" onclick="this.parentElement.remove()"></button>
+	            </div>
+	        `);
+
+	        setTimeout(() => {
+	            const el = document.getElementById(id);
+	            if(el) {
+	                el.style.opacity = '0';
+	                el.style.transform = 'translateX(20px)';
+	                setTimeout(() => el.remove(), 300);
+	            }
+	        }, 4000);
+	    }
+
+	    // ====================== Fetch Roles ======================
+	    function fetchRoles() {
+	        fetch("/api/roles")
+	            .then(res => { if(!res.ok) throw new Error(); return res.json(); })
+	            .then(data => {
+	                allData = data;
+	                filteredData = [...data];
+	                currentPage = 0;
+	                renderTable();
+	            })
+	            .catch(() => showToast("Failed to load roles", "danger"));
+	    }
+
+	 // ====================== Add / Edit Role (MULTIPART VERSION) ======================
+	    roleForm?.addEventListener("submit", function(e) {
+	        e.preventDefault();
+	        const id = document.getElementById("roleId").value;
+	        const isEdit = id && id.trim() !== "";
+
+	        // Use FormData instead of a plain object
+	        const formData = new FormData();
+	        formData.append("rolename", document.getElementById("roleName").value);
+	        formData.append("description", document.getElementById("roleDescription").value);
+	        formData.append("status", document.getElementById("roleStatus").value);
+	        formData.append("canView", document.getElementById("permView").checked);
+	        formData.append("canAdd", document.getElementById("permAdd").checked);
+	        formData.append("canEdit", document.getElementById("permEdit").checked);
+	        formData.append("canDelete", document.getElementById("permDelete").checked);
+
+	        // Note: Do NOT set "Content-Type" header manually when using FormData. 
+	        // The browser will set it to multipart/form-data automatically with the correct boundary.
+	        fetch(isEdit ? `/api/roles/${id}` : "/api/roles", {
+	            method: isEdit ? "PUT" : "POST",
+	            body: formData 
+	        })
+	        .then(res => { 
+	            if(!res.ok) throw new Error("Server responded with " + res.status); 
+	            return res.json(); 
+	        })
+	        .then(() => {
+	            roleModal.hide();
+	            fetchRoles();
+	            showToast(isEdit ? "Role updated" : "Role added");
+	        })
+	        .catch((err) => {
+	            console.error(err);
+	            showToast("Save failed: " + err.message, "danger");
+	        });
+	    });
+
+	    // ====================== Delete Role ======================
+	    // Ensure the ID is being passed correctly to the fetch call
+		window.deleteRole = (id, rolename) => {
+		    // Check your console (F12) to see if these print correctly
+		    console.log("Deleting ID:", id); 
+		    document.getElementById("deleteRoleId").value = id;
+		    document.getElementById("deleteTargetName").textContent = rolename;
+		    deleteRoleModal.show();
+		};
+		
+		confirmDeleteBtn.addEventListener("click", () => {
+		    const id = document.getElementById("deleteRoleId").value;
+		    // Ensure the path matches your @DeleteMapping("/{id}")
+		    fetch(`/api/roles/${id}`, { 
+		        method: "DELETE" 
+		        // No body or headers needed for a standard DELETE
+		    })
+		    .then(res => {
+		        if(!res.ok) return res.text().then(text => { throw new Error(text) });
+		        deleteRoleModal.hide();
+		        fetchRoles();
+		        showToast("Role deleted", "success");
+		    })
+		    .catch(err => {
+		        console.error(err);
+		        showToast("Cannot delete: Role may be in use", "danger");
+		    });
+		});
+
+	    // ====================== Open Modals ======================
+	    window.openAddModal = () => {
+	        roleForm.reset();
+	        document.getElementById("roleId").value = "";
+	        document.getElementById("modalTitle").textContent = "Add New Role";
+	        ['permView','permAdd','permEdit','permDelete'].forEach(id=>document.getElementById(id).checked=false);
+	        roleModal.show();
+	    };
+
+	    window.viewRole = (id) => {
+	        const role = allData.find(r=>r.id == id);
+	        if(!role) return;
+
+	        document.getElementById("viewRoleName").textContent = role.rolename;
+	        document.getElementById("viewRoleDescription").textContent = role.description || "-";
+	        const isActive = role.status && role.status.toLowerCase() === "active";
+	        document.getElementById("viewRoleStatus").innerHTML = `<span class="badge ${isActive?'bg-success':'bg-danger'}">${isActive?'Active':'Inactive'}</span>`;
+
+	        const perms = [];
+	        if(role.canView) perms.push("👁 View");
+	        if(role.canAdd) perms.push("➕ Add");
+	        if(role.canEdit) perms.push("✏ Edit");
+	        if(role.canDelete) perms.push("🗑 Delete");
+	        document.getElementById("viewRolePermissions").innerHTML = perms.length ? perms.join("<br>") : "No permissions assigned";
+
+	        viewRoleModal.show();
+	    };
+
+	    window.editRoleById = (id) => {
+	        const role = allData.find(r=>r.id === id);
+	        if(!role) return;
+
+	        document.getElementById("roleId").value = role.id;
+	        document.getElementById("roleName").value = role.rolename;
+	        document.getElementById("roleDescription").value = role.description || '';
+	        document.getElementById("roleStatus").value = role.status || 'Active';
+	        document.getElementById("permView").checked = !!role.canView;
+	        document.getElementById("permAdd").checked = !!role.canAdd;
+	        document.getElementById("permEdit").checked = !!role.canEdit;
+	        document.getElementById("permDelete").checked = !!role.canDelete;
+	        document.getElementById("modalTitle").textContent = "Edit Role";
+	        roleModal.show();
+	    };
+
+	    // ====================== Render Table ======================
+	    function renderTable() {
+	        tbody.innerHTML = "";
+	        const start = currentPage * pageSize;
+	        const pageData = filteredData.slice(start, start + pageSize);
+
+	        pageData.forEach(role => {
+	            const isActive = role.status && role.status.toLowerCase() === "active";
+
+	            // Permissions string
+	            const perms = [];
+	            if(role.canView) perms.push("👁");
+	            if(role.canAdd) perms.push("➕");
+	            if(role.canEdit) perms.push("✏");
+	            if(role.canDelete) perms.push("🗑");
+	            const permDisplay = perms.length ? perms.join(" ") : "-";
+
+	            tbody.insertAdjacentHTML('beforeend', `
+	                <tr>
+	                    <td class="ps-4 text-muted">#${role.id}</td>
+	                    <td><span class="fw-bold text-dark">${role.rolename}</span></td>
+	                    <td class="small text-muted">${role.description || '-'}</td>
+	                    <td>
+	                        <span class="badge badge-status ${isActive?'bg-success-subtle text-success border border-success':'bg-danger-subtle text-danger border border-danger'}">
+	                            ${isActive?'Active':'Inactive'}
+	                        </span>
+	                    </td>
+	                    <td>${permDisplay}</td>
+	                    <td>
+	                        <button class="btn btn-sm btn-white border shadow-sm" onclick="viewRole(${role.id})">
+	                            <i class="bi bi-info-circle-fill text-primary"></i>
+	                        </button>
+	                    </td>
+	                    <td class="text-end pe-4">
+	                        <div class="btn-group shadow-sm rounded">
+	                            <button class="btn btn-sm btn-white border" onclick="editRoleById(${role.id})">
+	                                <i class="bi bi-pencil text-primary"></i>
+	                            </button>
+	                            <button class="btn btn-sm btn-white border" onclick="deleteRole(${role.id}, '${role.rolename.replace(/'/g,"\\'")}')">
+	                                <i class="bi bi-trash text-danger"></i>
+	                            </button>
+	                        </div>
+	                    </td>
+	                </tr>
+	            `);
+	        });
+
+	        updatePagination();
+	    }
+
+	    // ====================== Pagination ======================
+	    function updatePagination() {
+	        const total = filteredData.length;
+	        const start = total > 0 ? currentPage*pageSize+1 : 0;
+	        const end = Math.min((currentPage+1)*pageSize, total);
+	        footerText.textContent = total>0 ? `Showing ${start} to ${end} of ${total} Roles` : "No entries found";
+
+	        const prevBtn = document.getElementById("prevBtn");
+	        const nextBtn = document.getElementById("nextBtn");
+
+	        prevBtn.disabled = currentPage === 0;
+	        nextBtn.disabled = (currentPage + 1) * pageSize >= total;
+
+	        nextBtn.innerHTML = `Next ${pageSize} <i class="bi bi-chevron-right"></i>`;
+	    }
+
+	    // ====================== Search & Pagination Clicks ======================
+	    searchInput.addEventListener("input", e => {
+	        filteredData = allData.filter(r => r.rolename.toLowerCase().includes(e.target.value.toLowerCase()));
+	        currentPage = 0;
+	        renderTable();
+	    });
+
+	    document.getElementById("nextBtn").onclick = () => { currentPage++; renderTable(); };
+	    document.getElementById("prevBtn").onclick = () => { currentPage--; renderTable(); };
+
+	    // ====================== Initial Fetch ======================
+	    fetchRoles();
+	});
+</script>
+</body>
+</html>

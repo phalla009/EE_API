@@ -15,12 +15,16 @@
 <style>
 /* Layout Adjustments */
 .container-fluid {
-	margin-top: 35px;
+	margin-top: 30px;
 	margin-left: 130px;
 }
 
-.btn-primary, .card-body, .btn-group-more {
+.btn-primary {
 	margin-right: 150px;
+}
+
+.btn-primary {
+	margin-top: -15px;
 }
 
 /* Table & UI Elements */
@@ -30,6 +34,21 @@
 	object-fit: cover;
 	border-radius: 6px;
 	border: 1px solid #eee;
+	margin-right: 100px;
+}
+
+.card {
+	border: none;
+	border-radius: 20px;
+	backdrop-filter: blur(10px);
+	background: #ffffff;
+	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+	transition: 0.3s ease;
+	margin-right: 100px;
+}
+
+.card:hover {
+	transform: translateY(-4px);
 }
 
 .specs-text {
@@ -111,7 +130,9 @@ to {
 		<div class="container-fluid">
 			<div class="d-flex justify-content-between align-items-center mb-4">
 				<div>
-					<h2 class="fw-bold mb-0">Product Management</h2>
+					<h2 class="fw-bold mb-0">
+						<i class="bi bi-box-seam me-2 text-primary"></i>Product Management
+					</h2>
 					<p class="text-muted small">Manage inventory, specs, and
 						gallery.</p>
 				</div>
@@ -143,7 +164,7 @@ to {
 									<th>Product Name</th>
 									<th>Category</th>
 									<th>Price</th>
-									<th>Specs</th>
+									<th>Detail</th>
 									<th class="text-end pe-4">Actions</th>
 								</tr>
 							</thead>
@@ -155,20 +176,79 @@ to {
 				<div
 					class="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
 					<p id="footerText" class="text-muted small mb-0"></p>
-					<div class="btn-group-more btn-group">
-						<button id="prevBtn" class="btn btn-sm btn-outline-secondary">
+					<div class="btn-group-more btn-group shadow-sm rounded">
+						<button id="prevBtn"
+							class="btn btn-sm btn-white border text-warning">
 							<i class="bi bi-chevron-left"></i> Previous
 						</button>
-						<button id="nextBtn" class="btn btn-sm btn-outline-primary">
+						<button id="nextBtn"
+							class="btn btn-sm btn-white border text-primary">
 							Next 5 <i class="bi bi-chevron-right"></i>
 						</button>
 					</div>
+
 				</div>
 			</div>
 		</div>
 	</main>
 
 	<div th:replace="add_product :: addproduct"></div>
+	<div class="modal fade" id="detailModal" tabindex="-1">
+		<div class="modal-dialog modal-lg modal-dialog-centered">
+			<div class="modal-content border-0 shadow">
+				<div class="modal-header">
+					<h5 class="modal-title fw-bold">
+						<i class="bi bi-box-seam me-2 text-primary"></i> Product Details
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+
+				<div class="modal-body">
+					<div class="row">
+						<div class="col-md-4 text-center">
+							<div id="detailImages">
+							    <div id="productCarousel" class="carousel slide carousel slide carousel-dark"  data-bs-ride="carousel">
+							        <div class="carousel-inner" id="carouselInner"></div>
+							
+							        <button class="carousel-control-prev " type="button"
+							            data-bs-target="#productCarousel" data-bs-slide="prev">
+							            <span class="carousel-control-prev-icon"></span>
+							        </button>
+							
+							        <button class="carousel-control-next" type="button"
+							            data-bs-target="#productCarousel" data-bs-slide="next">
+							            <span class="carousel-control-next-icon"></span>
+							        </button>
+							    </div>
+							</div>
+						</div>
+
+						<div class="col-md-8">
+							<h4 id="detailName" class="fw-bold text-dark"></h4>
+							<p class="text-muted small mb-1">
+								ID: <span id="detailId"></span>
+							</p>
+							<p class="fw-bold text-primary fs-5" id="detailPrice"></p>
+
+							<span class="badge badge-cat mb-2" id="detailCategory"></span>
+
+							<hr>
+
+							<p>
+								<strong>Specs:</strong>
+							</p>
+							<p id="detailSpecs" class="text-muted small"></p>
+
+							<p>
+								<strong>Description:</strong>
+							</p>
+							<p id="detailDescription" class="text-muted small"></p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 
 	<div class="modal fade" id="deleteConfirmModal" tabindex="-1"
 		aria-hidden="true">
@@ -208,6 +288,7 @@ to {
         const tbody = document.getElementById("productTableBody");
         const footerText = document.getElementById("footerText");
         const searchInput = document.getElementById("searchInput");
+        const detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
 
         // --- 1. Notification Engine ---
         function showToast(message, type = 'success') {
@@ -271,23 +352,49 @@ to {
             pageData.forEach(p => {
                 const imgUrl = (p.image && p.image.length > 0) ? p.image[0] : 'https://via.placeholder.com/45';
                 tbody.innerHTML += `
-                    <tr>
-                        <td class="ps-4"><img src="${imgUrl}" class="product-thumb shadow-sm" onerror="this.src='https://via.placeholder.com/45'"></td>
-                        <td><div class="fw-bold text-dark">${p.name}</div><small class="text-muted">ID: #${p.id}</small></td>
-                        <td><span class="badge badge-cat">${p.category || 'General'}</span></td>
-                        <td class="fw-bold text-primary">$${(p.price || 0).toFixed(2)}</td>
-                        <td><span class="specs-text text-muted small" title="${p.specs || ''}">${p.specs || 'No specs'}</span></td>
-                        <td class="text-end pe-4">
-                        <div class="btn-group shadow-sm rounded">
-                            <button class="btn btn-sm btn-white border" onclick="editProduct(${p.id})">
-                                <i class="bi bi-pencil text-primary"></i>
-                            </button>
-                            <button class="btn btn-sm btn-white border" onclick="deleteProduct(${p.id})">
-                                <i class="bi bi-trash text-danger"></i>
-                            </button>
-                        </div>
-                    </td>
-                    </tr>`;
+                	<tr>
+                	    <td class="ps-4">
+                	        <img src="${imgUrl}" class="product-thumb shadow-sm"
+                	             onerror="this.src='https://via.placeholder.com/45'">
+                	    </td>
+
+                	    <td>
+                	        <div class="fw-bold text-dark">${p.name}</div>
+                	        <small class="text-muted">ID: #${p.id}</small>
+                	    </td>
+
+                	    <td>
+                	        <span class="badge badge-cat">${p.category || 'General'}</span>
+                	    </td>
+
+                	    <td class="fw-bold text-primary">
+                	        $${(p.price || 0).toFixed(2)}
+                	    </td>
+
+                	    <!-- DETAIL BUTTON -->
+                	    <td>
+                	        <button class="btn btn-sm btn-white border shadow-sm"
+                	                onclick="viewProduct(${p.id})">
+                	            <i class="bi bi-info-circle-fill text-primary"></i>
+                	        </button>
+                	    </td>
+
+                	    <!-- ACTION BUTTONS -->
+                	    <td class="text-end pe-4">
+                	        <div class="btn-group shadow-sm rounded">
+                	            <button class="btn btn-sm btn-white border"
+                	                    onclick="editProduct(${p.id})">
+                	                <i class="bi bi-pencil text-primary"></i>
+                	            </button>
+
+                	            <button class="btn btn-sm btn-white border"
+                	                    onclick="deleteProduct(${p.id})">
+                	                <i class="bi bi-trash text-danger"></i>
+                	            </button>
+                	        </div>
+                	    </td>
+                	</tr>
+                	`;
             });
             updatePaginationUI();
         }
@@ -317,7 +424,50 @@ to {
             document.getElementById('deleteTargetName').innerText = p.name;
             deleteModal.show();
         };
+      
 
+        window.viewProduct = (id) => {
+            const p = allProducts.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById("detailId").innerText = "#" + p.id;
+            document.getElementById("detailName").innerText = p.name || '';
+            document.getElementById("detailPrice").innerText = "$" + (p.price || 0).toFixed(2);
+            document.getElementById("detailCategory").innerText = p.category || 'General';
+            document.getElementById("detailSpecs").innerText = p.specs || 'No specs available';
+            document.getElementById("detailDescription").innerText = p.description || 'No description available';
+
+            const carouselInner = document.getElementById("carouselInner");
+            carouselInner.innerHTML = "";
+
+            if (p.image && p.image.length > 0) {
+                p.image.forEach((imgUrl, index) => {
+                    carouselInner.innerHTML += `
+                        <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                            <img src="${imgUrl}"
+                                 class="d-block w-100 rounded"
+                                 style="height:250px; object-fit:cover;"
+                                 onerror="this.src='https://via.placeholder.com/300'">
+                        </div>
+                    `;
+                });
+            } else {
+                carouselInner.innerHTML = `
+                    <div class="carousel-item active">
+                        <img src="https://via.placeholder.com/300"
+                             class="d-block w-100 rounded"
+                             style="height:250px; object-fit:cover;">
+                    </div>
+                `;
+            }
+
+            // 🔥 IMPORTANT: Reset carousel instance
+            const carouselElement = document.getElementById('productCarousel');
+            const carousel = bootstrap.Carousel.getOrCreateInstance(carouselElement);
+            carousel.to(0);
+
+            detailModal.show();
+        };
         // Confirm Delete from Form
         document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
             const id = document.getElementById('deleteTargetId').value;
@@ -374,7 +524,7 @@ to {
 
         function updatePaginationUI() {
             const total = filteredProducts.length;
-            footerText.textContent = `Showing ${currentPage * pageSize + 1} to ${Math.min((currentPage + 1) * pageSize, total)} of ${total}`;
+            footerText.textContent = `Showing ${currentPage * pageSize + 1} to ${Math.min((currentPage + 1) * pageSize, total)} of ${total} Products`;
             document.getElementById("prevBtn").disabled = currentPage === 0;
             document.getElementById("nextBtn").disabled = (currentPage + 1) * pageSize >= total;
         }

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management</title>
+<link rel="icon" type="image/png" href="image/logo.png">
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<style>
+/* ===== GLOBAL ===== */
+.container-fluid {
+	margin-top: 30px;
+	margin-left: 130px;
+}
+/* ===== HEADER SECTION ===== */
+h2 {
+	letter-spacing: 0.5px;
+}
+
+h2 i {
+	color: #4e73df;
+}
+
+/* ===== BUTTON ===== */
+.btn-primary {
+	margin-right: 150px;
+}
+
+.btn-primary:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 6px 18px rgba(78, 115, 223, 0.3);
+}
+
+/* ===== CARD STYLE ===== */
+.card {
+	border: none;
+	border-radius: 20px;
+	backdrop-filter: blur(10px);
+	background: #ffffff;
+	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+	transition: 0.3s ease;
+	margin-right: 100px;
+}
+
+.card:hover {
+	transform: translateY(-4px);
+}
+
+/* ===== TABLE ===== */
+.table {
+	border-radius: 15px;
+	overflow: hidden;
+}
+
+.table thead {
+	background-color: #f3f6fd;
+	font-weight: 600;
+}
+
+.table-hover tbody tr {
+	transition: 0.2s ease;
+}
+
+.table-hover tbody tr:hover {
+	background-color: #edf2ff;
+}
+
+/* ===== USER AVATAR ===== */
+.avatar-circle {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #4e73df, #6f42c1);
+	color: white;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	box-shadow: 0 4px 10px rgba(78, 115, 223, 0.3);
+}
+
+/* ===== BADGES ===== */
+/* .badge {
+	font-weight: 500;
+	border-radius: 50px;
+	padding: 6px 14px;
+}
+ */
+/* ===== ACTION BUTTONS ===== */
+.btn-outline-secondary, .btn-outline-danger {
+	border-radius: 10px;
+	transition: 0.2s ease;
+}
+
+.btn-outline-secondary:hover {
+	background-color: #f1f3f9;
+}
+
+.btn-outline-danger:hover {
+	background-color: #ffe6e6;
+}
+
+/* ===== RIGHT PANEL STAT CARD ===== */
+.stat-card {
+	padding: 22px;
+	border-radius: 20px;
+	background: linear-gradient(135deg, #4e73df, #6f42c1);
+	color: white;
+	box-shadow: 0 10px 25px rgba(78, 115, 223, 0.4);
+}
+
+/* ===== RESPONSIVE ===== */
+@media ( max-width : 768px) {
+	.main-content {
+		padding: 20px;
+	}
+	.btn-primary {
+		width: 100%;
+	}
+}
+</style>
+<body>
+
+	<div th:replace="sidebar :: sidebar"></div>
+	<div th:replace="header :: header"></div>
+
+	<main class="main-content">
+		<div class="container-fluid">
+
+			<!-- ===== PAGE HEADER ===== -->
+			<div
+				class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+				<div>
+					<h2 class="fw-bold mb-0">
+						<i class="bi bi-people-fill me-2"></i> User Management
+					</h2>
+					<p class="text-muted small mb-0">Manage system access, roles,
+						and account statuses.</p>
+				</div>
+
+				<button
+					class="btn btn-primary d-flex align-items-center gap-2 shadow-sm"
+					onclick="openAddModal()">
+					<i class="bi bi-plus-circle"></i> Add New Users
+				</button>
+			</div>
+
+			<!-- ===== CARD ===== -->
+			<div class="card">
+
+				<!-- SEARCH -->
+				<div class="card-header bg-white py-3">
+					<div class="col-md-4">
+						<div class="input-group">
+							<span class="input-group-text bg-light border-0"> <i
+								class="bi bi-search"></i>
+							</span> <input type="text" id="searchInput"
+								class="form-control bg-light border-0"
+								placeholder="Search username or email...">
+						</div>
+					</div>
+				</div>
+
+				<!-- TABLE -->
+				<div class="card-body p-0">
+					<div class="table-responsive">
+						<table class="table table-hover align-middle mb-0">
+
+							<thead>
+								<tr>
+									<th class="ps-4">User Information</th>
+									<th>Phone Number</th>
+									<th>Role</th>
+									<th>Status</th>
+									<th>Detail</th>
+									<th class="text-end pe-4">Actions</th>
+								</tr>
+							</thead>
+
+							<tbody id="userTableBody">
+								<tr th:each="user : ${user}">
+									<td class="ps-4">
+										<div class="d-flex align-items-center gap-3">
+											<div class="avatar-circle"
+												th:text="${#strings.substring(user.username,0,2).toUpperCase()}">JD</div>
+											<div>
+												<div class="fw-semibold" th:text="${user.username}">John
+													Doe</div>
+												<small class="text-muted" th:text="${user.email}">john@example.com</small>
+											</div>
+										</div>
+									</td>
+									<td>
+										<div class="d-flex align-items-center gap-2 text-muted">
+											<i class="bi bi-telephone-fill text-primary"></i> <span
+												th:text="${user.phonenumber}">+855 12 345 678</span>
+										</div>
+									</td>
+									<td><span class="badge bg-info-subtle text-info"
+										th:text="${user.role.rolename}">ADMIN</span></td>
+									<td><span class="badge bg-success-subtle text-success">
+											Active </span></td>
+									<td class="text-end pe-4">
+										<div class="btn-group btn-group-sm">
+											<button class="btn btn-outline-secondary">
+												<i class="bi bi-pencil"></i>
+											</button>
+											<button class="btn btn-outline-danger">
+												<i class="bi bi-trash"></i>
+											</button>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+
+				<!-- FOOTER -->
+				<div
+					class="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
+					<p id="footerText" class="text-muted small mb-0">Showing 1–5 of
+						20 users</p>
+
+					<div class="btn-group shadow-sm rounded">
+						<button class="btn btn-sm btn-white border text-warning">
+							<i class="bi bi-chevron-left"></i> Previous
+						</button>
+						<button class="btn btn-sm btn-white border text-primary">
+							Next 5 <i class="bi bi-chevron-right"></i>
+						</button>
+
+					</div>
+				</div>
+
+
+			</div>
+
+		</div>
+	</main>
+	<!-- View User Detail Modal -->
+	<div class="modal fade" id="viewUserModal" tabindex="-1">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content border-0 shadow-lg rounded-4">
+
+				<div
+					class="modal-header border-0 justify-content-center position-relative">
+
+					<h5 class="modal-title fw-bold text-dark text-center">
+						<i class="bi bi-info-circle-fill text-primary me-2"></i> User
+						Detail
+					</h5>
+
+					<button type="button"
+						class="btn-close position-absolute end-0 me-3"
+						data-bs-dismiss="modal"></button>
+
+				</div>
+
+				<div class="modal-body p-4">
+
+					<div class="text-center mb-4">
+						<div class="avatar-circle mx-auto mb-2" id="detailAvatar">JD</div>
+						<h5 id="detailUsername" class="fw-bold mb-0"></h5>
+						<small id="detailEmailSmall" class="text-muted"></small>
+					</div>
+
+					<div class="row mb-3">
+
+						<div class="col-md-6">
+							<label class="small text-muted fw-semibold d-block mb-1">
+								<i class="bi bi-telephone-fill text-primary me-1"></i> Phone
+								Number
+							</label>
+							<div id="detailPhone" class="fw-semibold"></div>
+						</div>
+
+						<div class="col-md-6 text-md-end">
+							<label class="small text-muted fw-semibold d-block mb-1">
+								<i class="bi bi-envelope-fill text-danger me-1"></i> Email
+							</label>
+							<div id="detailEmail" class="fw-semibold"></div>
+						</div>
+
+					</div>
+
+					<div class="row mb-3">
+
+						<div class="col-6">
+							<label class="small text-muted fw-semibold">Role</label>
+							<div id="detailRole"></div>
+						</div>
+
+						<div class="col-6 text-end">
+							<label class="small text-muted fw-semibold">Status</label>
+							<div id="detailStatus"></div>
+						</div>
+
+					</div>
+
+
+				</div>
+
+				<div class="modal-footer border-0 bg-light">
+					<button class="btn btn-secondary rounded-3 px-4"
+						data-bs-dismiss="modal">Close</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+let viewUserModal;
+
+// Initialize modal after page loads
+document.addEventListener("DOMContentLoaded", function () {
+    viewUserModal = new bootstrap.Modal(document.getElementById("viewUserModal"));
+
+    fetch('http://localhost:8080/api/users')
+        .then(res => res.json())
+        .then(users => {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="avatar-circle">${user.username.substring(0, 2).toUpperCase()}</div>
+                      <div>
+                        <div class="fw-semibold">${user.username}</div>
+                        <small class="text-muted">${user.email}</small>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div class="d-flex align-items-center gap-2 text-muted">
+                      <i class="bi bi-telephone-fill text-primary"></i> 
+                      <span>${user.phonenumber}</span>
+                    </div>
+                  </td>
+
+                  <td>
+                  	<span class="badge bg-info-subtle text-info">${user.role || "N/A"}</span>
+                  </td>
+
+                  <td>
+                    <span class="badge ${
+                        user.status === 'Active'
+                            ? 'bg-success-subtle text-success'
+                            : 'bg-danger-subtle text-danger'
+                    }">
+                        ${user.status}
+                    </span>
+                  </td>
+				<td> 
+					<button class="btn btn-sm btn-white border"
+					    onclick='viewUser(${JSON.stringify(user)})'>
+						 <i class="bi bi-info-circle-fill text-primary"></i>
+						</button>
+				</td> 
+                  <td class="text-end pe-4">
+                    <div class="btn-group shadow-sm rounded">
+                     
+
+                      <button class="btn btn-sm btn-white border">
+                          <i class="bi bi-pencil text-primary"></i>
+                      </button>
+
+                      <button class="btn btn-sm btn-white border">
+                          <i class="bi bi-trash text-danger"></i>
+                      </button>
+                    </div>
+                  </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        })
+        .catch(err => console.error(err));
+});
+
+		// GLOBAL FUNCTION (VERY IMPORTANT)
+		function viewUser(user) {
+		
+		    document.getElementById("detailAvatar").textContent =
+		        user.username.substring(0, 2).toUpperCase();
+		
+		    document.getElementById("detailUsername").textContent = user.username;
+		    document.getElementById("detailEmailSmall").textContent = user.email;
+		    document.getElementById("detailEmail").textContent = user.email;
+		    document.getElementById("detailPhone").textContent = user.phonenumber;
+		   
+		
+		    document.getElementById("detailRole").innerHTML =
+		        `<span class="badge bg-info-subtle text-info">
+		    	${user.role || "N/A"}
+		         </span>`;
+		
+		    document.getElementById("detailStatus").innerHTML =
+		        `<span class="badge ${
+		            user.status === 'Active'
+		                ? 'bg-success-subtle text-success'
+		                : 'bg-danger-subtle text-danger'
+		        }">
+		            ${user.status}
+		        </span>`;
+		
+		    viewUserModal.show();
+		}
+</script>
+
+</body>
+</html>

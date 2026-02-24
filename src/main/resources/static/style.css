@@ -63,8 +63,7 @@ body {
 
 /* Main Content Styling */
 .main-content {
-	margin-left:100px;
-	/* min-height: calc(100vh - var(--header-height)); */
+	margin-left: 100px;
 }
 
 .status-pill {
@@ -80,6 +79,11 @@ body {
 	border: none;
 	border-radius: 12px;
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+.badge {
+	font-weight: 500;
+	border-radius: 50px;
+	padding: 6px 14px;
 }
 
 .main-content {
@@ -232,12 +236,25 @@ body {
 /* ======================= */
 /* Modal Styling           */
 /* ======================= */
+/* កែប្រែក្នុង CSS របស់អ្នក */
 .modal-content {
 	border-radius: 16px;
-	padding: 1rem;
+	/* លុប padding: 1rem; ចេញពីទីនេះ */
 	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+	border: none;
 }
 
+/* បន្ថែម CSS នេះចូលក្នុង File របស់អ្នក */
+.modal-footer {
+    padding-right: 0 !important; /* បង្ខំឱ្យលុបចន្លោះខាងស្តាំ */
+    margin-top: -1rem; /* រំកិលប៊ូតុងឡើងលើបន្តិចឱ្យសមនឹង Layout */
+}
+
+/* ប្រសិនបើចង់ឱ្យប៊ូតុងរត់ទៅស្តាំបំផុតក្នុង Modal */
+.justify-content-end {
+    justify-content: flex-end !important;
+    width: 100%;
+}
 .modal-header {
 	border-bottom: none;
 	padding-bottom: 0;
@@ -256,4 +273,110 @@ body {
 	padding: 1rem 1.5rem;
 	font-size: 0.85rem;
 	color: #6b7280;
+}
+
+.dropdown-menu {
+	min-width: 220px;
+}
+
+.dropdown-item:hover {
+	background-color: #f8f9fa;
+	transform: translateX(4px);
+	transition: 0.2s ease-in-out;
+}
+
+.nav-link.dropdown-toggle {
+	transition: 0.2s;
+}
+
+.nav-link.dropdown-toggle:hover {
+	color: #0d6efd !important;
+}
+/* ===================================== */
+/* ========== RESPONSIVE =============== */
+/* ===================================== */
+
+/* Tablet */
+@media ( max-width : 992px) {
+	:root {
+		--sidebar-width: 220px;
+	}
+	.header {
+		left: var(--sidebar-width);
+		padding: 0 1rem;
+	}
+}
+
+/* Mobile */
+@media ( max-width : 768px) {
+	/* Hide sidebar by default */
+	.sidebar {
+		left: -100%;
+		transition: 0.3s ease;
+		width: 250px;
+	}
+
+	/* Show sidebar when active */
+	.sidebar.active {
+		left: 0;
+	}
+
+	/* Header full width */
+	.header {
+		left: 0;
+		width: 100%;
+		padding: 0 1rem;
+	}
+	.main-content {
+		margin-left: -140px;
+	}
+	/* Main content full width */
+	.main-content {
+		
+		padding: 1.5rem 1rem;
+	}
+
+	/* Table scroll horizontally */
+	.table-responsive {
+		overflow-x: auto;
+	}
+
+	/* Make buttons smaller */
+	.btn-primary {
+		padding: 0.5rem 1rem;
+		font-size: 0.9rem;
+	}
+
+	/* Reduce card padding */
+	.card {
+		border-radius: 12px;
+	}
+	.card-header, .card-footer {
+		padding: 0.8rem 1rem;
+	}
+
+	/* Reduce table padding */
+	.table th, .table td {
+		padding: 0.75rem;
+		font-size: 0.85rem;
+	}
+}
+
+/* Small phones */
+@media ( max-width : 480px) {
+	.header {
+		height: 60px;
+	}
+	.main-content {
+		padding: 1rem 0.8rem;
+	}
+	.btn-primary {
+		width: 100%;
+	}
+	.form-control, .form-select {
+		font-size: 0.9rem;
+	}
+	.badge {
+		font-size: 0.7rem;
+	}
 }

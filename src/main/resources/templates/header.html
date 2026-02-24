@@ -1,16 +1,49 @@
 <div th:fragment="header">
-	<header class="header justify-content-between">
-		<div class="d-flex align-items-center">
-			<span class="text-muted fw-medium">Project: <span
-				class="text-dark">Docker-MySQL-App</span></span>
-		</div>
+	<header
+		class="header d-flex align-items-center justify-content-between">
+
+		<!-- Left Section -->
 		<div class="d-flex align-items-center gap-3">
-			<span class="status-pill"><i class="bi bi-check-circle-fill"></i>
-				API Live</span>
-			<div class="vr mx-2"></div>
-			<span class="fw-bold"> <i class="bi bi-person-circle me-1"></i>
-				Admin
+			<button class="btn btn-sm d-md-none" onclick="toggleSidebar()">
+				<i class="bi bi-list fs-5"></i>
+			</button>
+
+			<span class="text-muted fw-medium small"> Project: <span
+				class="text-dark fw-semibold">Docker-MySQL-App</span>
 			</span>
 		</div>
+
+		<!-- Right Section -->
+		<div class="d-flex align-items-center gap-3">
+
+			<span class="status-pill d-none d-sm-inline"> <i
+				class="bi bi-check-circle-fill me-1"></i> API Live
+			</span>
+
+			<div class="vr d-none d-sm-block"></div>
+
+			<span class="fw-bold small"> <i
+				class="bi bi-person-circle me-1"></i> Admin
+			</span>
+		</div>
+
 	</header>
 </div>
+<script>
+	function toggleSidebar() {
+		const sidebar = document.querySelector(".sidebar");
+		sidebar.classList.toggle("active");
+	}
+
+	// Auto close sidebar when clicking outside (mobile only)
+	document.addEventListener("click", function(e) {
+		const sidebar = document.querySelector(".sidebar");
+		const toggleBtn = document.querySelector(".btn");
+
+		if (window.innerWidth <= 768) {
+			if (!sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+				sidebar.classList.remove("active");
+			}
+		}
+	});
+</script>
