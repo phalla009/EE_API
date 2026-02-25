@@ -1,0 +1,46 @@
+<div th:fragment="logoutModal">
+	<div class="modal fade" id="logoutModal" tabindex="-1"
+		aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered modal-sm">
+			<div class="modal-content border-0 shadow"
+				style="border-radius: 15px;">
+				<div class="modal-body text-center py-4">
+					<i class="bi bi-box-arrow-right text-danger display-4 mb-3 d-block"></i>
+					<h5 class="fw-bold">Ready to Leave?</h5>
+					<p class="text-muted small">
+						ចុចប៊ូតុងខាងក្រោមដើម្បីចាកចេញពីប្រព័ន្ធ។</p>
+				</div>
+				<div class="modal-footer border-0 pt-0 justify-content-center pb-4">
+					<button type="button" class="btn btn-light btn-sm px-4"
+						data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+					<button type="button" onclick="confirmLogout()"
+						class="btn btn-danger btn-sm px-4 shadow-sm"
+						style="border-radius: 8px;">Logout</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function confirmLogout() {
+        // ១. លុប JWT Token ចេញពី Cookie
+        document.cookie = "jwt_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC; SameSite=Strict";
+        
+        // ២. លុបចេញពី LocalStorage (ការពារជាន់គ្នា)
+        localStorage.removeItem("jwt_token");
+
+        // ៣. បង្ហាញ Loading និង Redirect
+        const modalBody = document.querySelector('#logoutModal .modal-body');
+        modalBody.innerHTML = `
+            <div class="py-4">
+                <div class="spinner-border text-danger mb-3" role="status"></div>
+                <p>កំពុងចាកចេញ...</p>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            window.location.href = "/"; // ត្រឡប់ទៅ Login Page
+        }, 800);
+    }
+</script>

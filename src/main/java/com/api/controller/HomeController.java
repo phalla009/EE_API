@@ -9,6 +9,11 @@ public class HomeController {
 
 	@GetMapping("/")
 	public String home(Model model) {
+		model.addAttribute("content", "login");
+		return "login";
+	}
+	@GetMapping("/index")
+	public String index(Model model) {
 		model.addAttribute("content", "dashboard");
 		return "index";
 	}

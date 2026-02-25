@@ -34,11 +34,14 @@ public class User {
 
 	@Column(nullable = false, unique = true)
 	private String phonenumber;
-
+	
+	@Column(nullable = false)
+	private String password;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "role_id")
 	private Role role;
-	
+
 	@Column(nullable = false)
 	private String status = "Active";
 
@@ -49,4 +52,5 @@ public class User {
 	protected void onCreate() {
 		this.createdAt = LocalDateTime.now();
 	}
+
 }

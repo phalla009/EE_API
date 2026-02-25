@@ -41,4 +41,9 @@ public class Role {
 	protected void onCreate() {
 		this.createdAt = LocalDateTime.now();
 	}
+
+	public Object name() {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

@@ -263,7 +263,23 @@ body {
 .modal-body {
 	padding-top: 0.5rem;
 }
+/* Sidebar Logout Link */
+.nav-link.text-danger {
+    margin-top: auto; /* រុញវាទៅខាងក្រោមគេបង្អស់ប្រសិនបើ Sidebar ជា Flexbox */
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
 
+.nav-link.text-danger:hover {
+    background-color: rgba(220, 53, 69, 0.1); /* ពណ៌ក្រហមស្រាលពេល Hover */
+    transform: translateX(5px);
+}
+
+/* Modal Styling */
+#logoutModal .modal-content {
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
 /* ======================= */
 /* Footer & Misc           */
 /* ======================= */

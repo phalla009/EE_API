@@ -10,6 +10,7 @@ public class PostRoleDAO {
 	private Boolean canAdd = false;
 	private Boolean canEdit = false;
 	private Boolean canDelete = false;
+	
 
 
 	// Getters & Setters

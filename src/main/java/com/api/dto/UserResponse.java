@@ -29,7 +29,7 @@ public class UserResponse {
 		this.email = user.getEmail();
 		this.phonenumber = user.getPhonenumber();
 		this.role = user.getRole() != null ? user.getRole().getRolename() : "USER";
-		this.status = "Active";
+		this.status = user.getStatus() != null ? user.getStatus() : "ACTIVE";
 		this.createdAt = user.getCreatedAt() != null ? user.getCreatedAt() : LocalDateTime.now();
 	}
 }
