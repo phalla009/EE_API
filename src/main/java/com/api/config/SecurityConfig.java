@@ -49,6 +49,7 @@ public class SecurityConfig {
 		http.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 						// អនុញ្ញាតឱ្យចូលមើលតែ Login Page, API Login និង Static Files
 						.requestMatchers("/", "/api/auth/login", "/js/**", "/css/**", "/images/**").permitAll()
 						// Page ផ្សេងទៀត (index, category, product, user, role...) ត្រូវតែ Authenticated

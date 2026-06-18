@@ -13,8 +13,6 @@ import com.api.entities.Product;
 import com.api.repo.CategoryRepo;
 import com.api.exception.ResourceNotFoundException;
 
-import lombok.var;
-
 @Service
 public class CategoryService {
 
